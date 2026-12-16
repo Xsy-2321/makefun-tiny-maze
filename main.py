@@ -1,19 +1,16 @@
 import os
-import re
-import sys
-from collections import Counter, defaultdict, deque
-
-if __name__ == "__main__":
-    value = next(os.scandir(os.environ.get('MAKEFUN_INPUT_DIR', '/input')))
-    sys.stdout = open(os.environ.get('MAKEFUN_OUTPUT_DIR', '/output') + '/' + value.name[:-2] + 'out', 'w')
-    for value in open(value.path).read().split(' ')[1:]:
-        size = len(value.split('\n')[1]) + 1
-        dist = [-(row in '.S') for row in value] + [0] * size
-        queue = deque([value.find('E')])
-        while queue:
-            node = queue.popleft()
-            for nxt in [node + 1, node - 1, node + size, node - size]:
-                if dist[nxt] == -1:
-                    dist[nxt] = dist[node] + 1
-                    queue.append(nxt)
-        print(dist[value.find('S')])
+from collections import deque
+E=os.getenv
+i=E('MAKEFUN_INPUT_DIR','/input');o=E('MAKEFUN_OUTPUT_DIR','/output')
+n=os.listdir(i)[0];t=open(i+'/'+n).read().split();p=1;a=[]
+for _ in range(int(t[0])):
+ R,C=map(int,t[p:p+2]);p+=2;W=C+2;g='#'*W
+ for x in t[p:p+R]:g+='#'+x+'#'
+ p+=R;g+='#'*W
+ s,e=g.index('S'),g.index('E');d=[-1]*len(g);d[s]=0;q=deque([s])
+ while q:
+  u=q.popleft()
+  for v in u-1,u+1,u-W,u+W:
+   if g[v]!='#' and d[v]<0:d[v]=d[u]+1;q.append(v)
+ a.append(str(d[e]))
+open(o+'/'+n[:-2]+'out','w').write('\n'.join(a)+'\n')
